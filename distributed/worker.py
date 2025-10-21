@@ -1321,19 +1321,16 @@ class Worker(ServerNode):
             raise
 
     def transition_dep(self, dep, finish, **kwargs):
-        try:
-            start = self.dep_state[dep]
-        except KeyError:
-            return
+        """Transition a dependency from one state to another"""
+        start = self.dep_state[dep]
         if start == finish:
             return
         func = self._dep_transitions[start, finish]
         state = func(dep, **kwargs)
-        self.log.append(("dep", dep, start, state or finish))
-        if dep in self.dep_state:
-            self.dep_state[dep] = state or finish
-            if self.validate:
-                self.validate_dep(dep)
+        self.log.append((dep, start, state or finish))
+        self.dep_state[dep] = state or finish
+        if self.validate:
+            self.validate_dep(dep)
 
     def transition_dep_waiting_flight(self, dep, worker=None):
         try:
